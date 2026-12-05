@@ -1,0 +1,39 @@
+name: nyuara
+
+services:
+  backend:
+    build: ./backend
+    container_name: nyuara-backend
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      MONGODB_URI: ${MONGODB_URI:?Isi MONGODB_URI di file .env}
+      JWT_SECRET: ${JWT_SECRET:?Isi JWT_SECRET di file .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080}
+    volumes:
+      - nyuara_uploads:/app/uploads
+    networks:
+      - nyuara_net
+      - mongo_net
+
+  frontend:
+    build: ./frontend
+    container_name: nyuara-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    networks:
+      - nyuara_net
+
+volumes:
+  nyuara_uploads:
+
+networks:
+  nyuara_net:
+  # Jaringan Docker tempat container MongoDB Anda berada (sudah ada, tidak dibuat ulang)
+  mongo_net:
+    external: true
+    name: ${MONGO_NETWORK:?Isi MONGO_NETWORK di file .env}
